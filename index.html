@@ -17,7 +17,7 @@
         주요 사용자: 연애 상담이나 대화 조언이 필요한 20~30대
         페이지 목적: Amor AI가 어떤 서비스인지 소개하고, 답장 상담을 직접 체험하게 하는 것
         핵심 행동: 고민을 입력해 추천 답장을 받고, 보관함에 저장해 다시 꺼내 쓰기
-        정보 순서: 서비스 소개 -> 주요 기능 -> 기능 자세히 보기 -> AI 답장 상담 -> 내 답장 보관함 -> 이용 방법 -> 소식 알림 신청
+        정보 순서: 서비스 소개 -> 주요 기능 -> 기능 자세히 보기 -> AI 답장 상담 -> 내 답장 보관함 -> 이용 방법·자주 묻는 질문 -> 소식 알림 신청
         이동 흐름: 상단 메뉴 클릭 시 같은 페이지 내 해당 섹션으로 이동, 현재 보고 있는 영역의 메뉴를 강조 (10주차)
     -->
 
@@ -70,7 +70,7 @@
     </section>
 
     <!-- 6주차: 기능 탭 -->
-    <section id="tabs" aria-labelledby="tabs-title">
+    <section id="tabs" aria-labelledby="tabs-title" data-component="tabs">
         <h2 id="tabs-title">기능 자세히 보기</h2>
 
         <p class="visually-hidden">왼쪽·오른쪽 방향키로 탭을 바꿀 수 있어요.</p>
@@ -256,7 +256,12 @@
             </div>
         </div>
 
-        <p class="saved-count" id="saved-count" aria-live="polite"></p>
+        <div class="saved-summary">
+            <p class="saved-count" id="saved-count" aria-live="polite"></p>
+            <!-- 12주차: 모달 컴포넌트 ② 보관함 비우기 확인 창을 여는 버튼 -->
+            <button type="button" class="danger small" id="btn-clear-all" data-modal-open="clear-modal" aria-haspopup="dialog">보관함 모두 비우기</button>
+        </div>
+        <p class="saved-notice" id="saved-notice" role="status"></p>
 
         <div class="undo-bar" id="undo-bar" hidden>
             <span id="undo-text" role="status"></span>
@@ -300,6 +305,75 @@
             <li>AI가 대화를 분석하고 감정 상태를 알려줍니다.</li>
             <li>추천 답장과 코칭 팁을 참고해 관계를 개선합니다.</li>
         </ol>
+
+        <!-- 12주차: 아코디언 컴포넌트 - 자주 묻는 질문 -->
+        <h3 class="sub-title" id="faq-title">자주 묻는 질문</h3>
+        <div class="accordion-toolbar">
+            <p class="accordion-status" id="faq-status" aria-live="polite"></p>
+            <button type="button" class="secondary small" id="faq-toggle-all" aria-controls="faq">모두 펼치기</button>
+        </div>
+
+        <div class="accordion" id="faq" data-component="accordion" aria-labelledby="faq-title">
+            <div class="accordion-item">
+                <h4 class="accordion-heading">
+                    <button type="button" class="accordion-trigger" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">
+                        <span class="accordion-question">Amor AI가 실제 대화를 분석해 주나요?</span>
+                        <span class="accordion-state" aria-hidden="true">펼치기 ＋</span>
+                    </button>
+                </h4>
+                <div class="accordion-panel" id="faq-a1" role="region" aria-labelledby="faq-q1" hidden>
+                    <p>지금 웹페이지는 체험용 프로토타입이라, 고른 관계 상황과 답장 톤에 맞춘 <strong>상황별 예시 답장</strong>을 보여 드려요. 그래서 답장에 "상황별 예시" 표시가 붙어 있어요. 실제 대화 내용을 분석하는 기능은 정식 서비스에서 제공할 예정이에요.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h4 class="accordion-heading">
+                    <button type="button" class="accordion-trigger" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">
+                        <span class="accordion-question">추천 답장을 그대로 보내도 되나요?</span>
+                        <span class="accordion-state" aria-hidden="true">펼치기 ＋</span>
+                    </button>
+                </h4>
+                <div class="accordion-panel" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden>
+                    <p>보내도 괜찮지만, 평소 내 말투로 조금 바꾸면 더 자연스러워요. "추천 답장 복사" 버튼을 누른 뒤 메신저에 붙여넣고 다듬어 보세요.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h4 class="accordion-heading">
+                    <button type="button" class="accordion-trigger" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">
+                        <span class="accordion-question">보관함에 저장한 답장은 어디에 남나요?</span>
+                        <span class="accordion-state" aria-hidden="true">펼치기 ＋</span>
+                    </button>
+                </h4>
+                <div class="accordion-panel" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden>
+                    <p>지금 사용하는 <strong>이 브라우저에만</strong> 저장돼요. 다른 기기나 다른 브라우저에서는 보이지 않고, 브라우저 기록을 지우면 함께 사라져요. 직접 지우고 싶다면 보관함의 "보관함 모두 비우기"를 눌러 주세요.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h4 class="accordion-heading">
+                    <button type="button" class="accordion-trigger" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">
+                        <span class="accordion-question">소식 알림을 신청하면 계정이 만들어지나요?</span>
+                        <span class="accordion-state" aria-hidden="true">펼치기 ＋</span>
+                    </button>
+                </h4>
+                <div class="accordion-panel" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden>
+                    <p>아니요. 새 기능과 코칭 팁 소식을 받을 주소만 남기는 신청이에요. 주소를 잘못 적었다면 신청 완료 화면의 "신청 내용 수정"으로 고칠 수 있어요.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h4 class="accordion-heading">
+                    <button type="button" class="accordion-trigger" id="faq-q5" aria-expanded="false" aria-controls="faq-a5">
+                        <span class="accordion-question">마우스 없이 키보드로만 쓸 수 있나요?</span>
+                        <span class="accordion-state" aria-hidden="true">펼치기 ＋</span>
+                    </button>
+                </h4>
+                <div class="accordion-panel" id="faq-a5" role="region" aria-labelledby="faq-q5" hidden>
+                    <p>네. <kbd>Tab</kbd>·<kbd>Shift</kbd>+<kbd>Tab</kbd>으로 이동하고 <kbd>Enter</kbd>로 누를 수 있어요. 탭과 이 질문 목록은 방향키로, 메뉴와 안내 창은 <kbd>Esc</kbd>로 닫을 수 있어요.</p>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- 이미지와 대체 텍스트 (11주차: 화면에 담긴 정보를 문장으로 설명) -->
@@ -387,6 +461,8 @@
                     <input type="checkbox" id="notify-agree" name="agree" aria-describedby="agree-status">
                     알림 발송을 위해 입력한 정보를 이 브라우저에 저장하는 데 동의해요 <span class="badge-required">필수</span>
                 </label>
+                <!-- 12주차: 모달 컴포넌트 ① 개인정보 저장 안내 창을 여는 버튼 -->
+                <button type="button" class="text-button" id="btn-privacy" data-modal-open="privacy-modal" aria-haspopup="dialog">개인정보 저장 안내 자세히 보기</button>
                 <p class="field-status" id="agree-status"></p>
             </div>
 
@@ -416,6 +492,40 @@
     </section>
 
     </main>
+
+    <!--
+        12주차: 모달 컴포넌트 (같은 마크업 구조 .modal > .modal-box, 같은 CSS, 같은 openModal/closeModal 함수로 동작)
+        - data-modal-open="모달 id" 버튼으로 열고, data-modal-close 버튼·Esc·바깥 영역 클릭으로 닫음
+        - 닫으면 연 버튼으로 초점이 돌아감
+    -->
+    <dialog class="modal" id="privacy-modal" aria-labelledby="privacy-modal-title" aria-describedby="privacy-modal-desc">
+        <div class="modal-box">
+            <button type="button" class="modal-close" data-modal-close aria-label="개인정보 저장 안내 창 닫기"><span aria-hidden="true">✕</span></button>
+            <h2 class="modal-title" id="privacy-modal-title" tabindex="-1" data-modal-initial>개인정보 저장 안내</h2>
+            <p id="privacy-modal-desc">소식 알림을 보내기 위해 아래 정보를 저장해요.</p>
+            <dl class="summary">
+                <div><dt>저장 항목</dt><dd>이름 또는 닉네임, 이메일, 받을 소식, 알림 빈도, 바라는 점, (문자 알림을 고른 경우) 휴대폰 번호</dd></div>
+                <div><dt>저장 위치</dt><dd>지금 사용하는 이 브라우저 (서버로 보내지 않아요)</dd></div>
+                <div><dt>수정·삭제</dt><dd>신청 완료 화면의 "신청 내용 수정"으로 고치거나, 브라우저 기록을 지우면 삭제돼요</dd></div>
+            </dl>
+            <div class="modal-actions">
+                <button type="button" class="secondary" data-modal-close>닫기</button>
+                <button type="button" id="privacy-agree">동의하고 닫기</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="modal" id="clear-modal" aria-labelledby="clear-modal-title" aria-describedby="clear-modal-desc">
+        <div class="modal-box">
+            <button type="button" class="modal-close" data-modal-close aria-label="보관함 비우기 창 닫기"><span aria-hidden="true">✕</span></button>
+            <h2 class="modal-title" id="clear-modal-title">보관함을 모두 비울까요?</h2>
+            <p id="clear-modal-desc">저장한 답장 <strong id="clear-count">0</strong>개가 모두 삭제돼요. <strong>이 작업은 되돌릴 수 없어요.</strong></p>
+            <div class="modal-actions">
+                <button type="button" class="secondary" data-modal-close data-modal-initial>취소하고 돌아가기</button>
+                <button type="button" class="danger-solid" id="clear-confirm">모두 삭제하기</button>
+            </div>
+        </div>
+    </dialog>
 
     <script src="script.js"></script>
 </body>

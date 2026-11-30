@@ -8,6 +8,7 @@
 // 9주차: 소식 알림 신청 폼 (조건부 입력, 실시간 검증, 제출 상태) + 답장 복사
 // 10주차: 현재 위치 메뉴(aria-current), 모바일 메뉴(aria-expanded), 보관함 필터 버튼(aria-pressed)
 // 11주차: 접근성 - 탭 방향키, 단계 이동 시 초점 이동, 오류-입력칸 연결(aria-invalid), 버튼 이름, 움직임 줄이기
+// 12주차: 재사용 UI 컴포넌트 - initTabs(탭), initAccordion(아코디언), openModal/closeModal(모달)
 // =========================================
 
 
@@ -18,49 +19,234 @@ function scrollMode() {
 }
 
 
-// -----------------------------------------
-// 6주차 ① 탭 UI (click 이벤트)
-// -----------------------------------------
-const tabButtons = document.querySelectorAll(".tab-button");
-const tabPanels = document.querySelectorAll(".tab-panel");
+// =========================================
+// 12주차: 재사용 UI 컴포넌트
+// 같은 마크업 규칙(클래스·data 속성)만 지키면 어느 영역에서든 다시 쓸 수 있도록 함수로 정리
+// =========================================
 
-function openTab(targetId) {
-    // 모든 탭 버튼과 내용을 비활성화
-    tabButtons.forEach(function (button) {
-        button.classList.remove("active");
-        button.setAttribute("aria-selected", "false");
-        button.setAttribute("tabindex", "-1");   // 11주차: 선택 안 된 탭은 Tab 순서에서 제외
-    });
-    tabPanels.forEach(function (panel) {
-        panel.classList.remove("active");
+// -----------------------------------------
+// 컴포넌트 ① 탭 (6주차 탭을 재사용 함수로 개선)
+// 사용법: initTabs(role="tablist" 요소, { onChange })
+//   - 탭 버튼: role="tab", aria-controls="패널 id" / 패널: role="tabpanel"
+//   - 클릭, ←/→/Home/End 로 전환, 선택 탭만 Tab 순서에 포함
+// -----------------------------------------
+function initTabs(tablist, options) {
+    const settings = Object.assign({ onChange: null }, options);
+    const buttons = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+    const panels = buttons.map(function (button) {
+        return document.getElementById(button.getAttribute("aria-controls"));
     });
 
-    // 선택한 탭 버튼과 해당 내용만 활성화
-    const selectedButton = document.querySelector('.tab-button[data-tab="' + targetId + '"]');
-    selectedButton.classList.add("active");
-    selectedButton.setAttribute("aria-selected", "true");
-    selectedButton.removeAttribute("tabindex");
-    document.querySelector("#" + targetId).classList.add("active");
+    function select(index, moveFocus) {
+        buttons.forEach(function (button, i) {
+            const selected = i === index;
+            button.classList.toggle("active", selected);
+            button.setAttribute("aria-selected", selected ? "true" : "false");
+            if (selected) {
+                button.removeAttribute("tabindex");
+            } else {
+                button.setAttribute("tabindex", "-1"); // 선택 안 된 탭은 Tab 순서에서 제외
+            }
+            panels[i].classList.toggle("active", selected);
+        });
+        if (moveFocus) buttons[index].focus();
+        if (settings.onChange) settings.onChange(buttons[index], panels[index]);
+    }
+
+    buttons.forEach(function (button, index) {
+        button.addEventListener("click", function () {
+            select(index, false);
+        });
+        button.addEventListener("keydown", function (event) {
+            let next = null;
+            if (event.key === "ArrowRight") next = (index + 1) % buttons.length;
+            if (event.key === "ArrowLeft") next = (index - 1 + buttons.length) % buttons.length;
+            if (event.key === "Home") next = 0;
+            if (event.key === "End") next = buttons.length - 1;
+            if (next === null) return;
+            event.preventDefault();
+            select(next, true);
+        });
+    });
+
+    const initial = buttons.findIndex(function (b) { return b.getAttribute("aria-selected") === "true"; });
+    select(initial === -1 ? 0 : initial, false);
+    return { select: select };
 }
 
-tabButtons.forEach(function (button, index) {
-    button.addEventListener("click", function () {
-        openTab(button.dataset.tab);
+
+// -----------------------------------------
+// 컴포넌트 ② 아코디언
+// 사용법: initAccordion(.accordion 요소, { single, onChange })
+//   - 질문 버튼: .accordion-trigger, aria-expanded, aria-controls="답변 id"
+//   - 답변: .accordion-panel (hidden으로 접힘)
+//   - single: true 이면 한 번에 하나만 펼침
+//   - 클릭·Enter·Space로 펼치기/접기, ↑/↓/Home/End로 질문 사이 이동
+// -----------------------------------------
+function initAccordion(root, options) {
+    const settings = Object.assign({ single: false, onChange: null }, options);
+    const triggers = Array.prototype.slice.call(root.querySelectorAll(".accordion-trigger"));
+
+    function isOpen(trigger) {
+        return trigger.getAttribute("aria-expanded") === "true";
+    }
+
+    // 상태를 aria-expanded, 답변 표시, 문구(펼치기/접기), 스타일 클래스에 함께 반영
+    function setItem(trigger, open) {
+        const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+        trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        panel.hidden = !open;
+        trigger.closest(".accordion-item").classList.toggle("is-open", open);
+        const state = trigger.querySelector(".accordion-state");
+        if (state) state.textContent = open ? "접기 −" : "펼치기 ＋";
+    }
+
+    function countOpen() {
+        return triggers.filter(isOpen).length;
+    }
+
+    function notify() {
+        if (settings.onChange) settings.onChange(countOpen(), triggers.length);
+    }
+
+    function toggle(trigger) {
+        const open = !isOpen(trigger);
+        if (open && settings.single) {
+            triggers.forEach(function (other) {
+                if (other !== trigger) setItem(other, false);
+            });
+        }
+        setItem(trigger, open);
+        notify();
+    }
+
+    function setAll(open) {
+        triggers.forEach(function (trigger) { setItem(trigger, open); });
+        notify();
+    }
+
+    triggers.forEach(function (trigger, index) {
+        trigger.addEventListener("click", function () {
+            toggle(trigger);
+        });
+        trigger.addEventListener("keydown", function (event) {
+            let next = null;
+            if (event.key === "ArrowDown") next = (index + 1) % triggers.length;
+            if (event.key === "ArrowUp") next = (index - 1 + triggers.length) % triggers.length;
+            if (event.key === "Home") next = 0;
+            if (event.key === "End") next = triggers.length - 1;
+            if (next === null) return;
+            event.preventDefault();
+            triggers[next].focus();
+        });
+        setItem(trigger, isOpen(trigger));
+    });
+    notify();
+
+    return { setAll: setAll, countOpen: countOpen, total: triggers.length };
+}
+
+
+// -----------------------------------------
+// 컴포넌트 ③ 모달 (<dialog> 사용)
+// 사용법: 여는 버튼에 data-modal-open="모달 id", 닫는 버튼에 data-modal-close
+//   - Esc·바깥(어두운 영역) 클릭·닫기 버튼으로 닫힘, 열려 있는 동안 뒤 화면은 조작 불가
+//   - 열면 data-modal-initial 요소로 초점, 닫으면 연 버튼으로 초점 복귀
+//   - 열릴 때 "modal:open" 이벤트를 보내서 내용별 준비 작업을 연결
+// -----------------------------------------
+const modalReturnFocus = new Map();
+
+function openModal(id, trigger) {
+    const dialog = document.getElementById(id);
+    if (!dialog || dialog.open) return;
+    modalReturnFocus.set(dialog, trigger || document.activeElement);
+    dialog.dispatchEvent(new CustomEvent("modal:open"));
+
+    if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+    } else {
+        dialog.setAttribute("open", ""); // 오래된 브라우저 대비
+    }
+    document.body.classList.add("modal-open");
+    if (trigger) trigger.setAttribute("aria-expanded", "true");
+
+    const first = dialog.querySelector("[data-modal-initial]") || dialog.querySelector("button");
+    if (first) first.focus();
+}
+
+// 닫힌 뒤 초점 돌려주기: 연 버튼(또는 지정한 요소), 없거나 비활성이면 대체 위치
+function restoreModalFocus(dialog) {
+    let target = modalReturnFocus.get(dialog);
+    if (!target || !document.body.contains(target) || target.disabled) {
+        target = document.querySelector(dialog.dataset.fallbackFocus || "main");
+    }
+    if (target) target.focus();
+}
+
+// returnTo를 주면 연 버튼 대신 그 요소로 초점을 돌려줌
+function closeModal(dialog, returnTo) {
+    if (!dialog || !dialog.open) return;
+    if (returnTo) modalReturnFocus.set(dialog, returnTo);
+    if (typeof dialog.close === "function") {
+        dialog.close();
+    } else {
+        dialog.removeAttribute("open");
+        dialog.dispatchEvent(new Event("close"));
+    }
+    restoreModalFocus(dialog); // 브라우저 기본 초점 복원보다 우선 적용
+}
+
+document.querySelectorAll("dialog.modal").forEach(function (dialog) {
+    // Esc(cancel)·close() 모두 여기서 마무리: 스크롤 잠금 해제 + 초점 복귀
+    dialog.addEventListener("close", function () {
+        document.body.classList.remove("modal-open");
+        document.querySelectorAll('[data-modal-open="' + dialog.id + '"]').forEach(function (button) {
+            button.setAttribute("aria-expanded", "false");
+        });
+        restoreModalFocus(dialog); // Esc로 닫힌 경우
     });
 
-    // 11주차: ←/→ 로 이전·다음 탭, Home/End 로 처음·마지막 탭
-    button.addEventListener("keydown", function (event) {
-        let next = null;
-        if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
-        if (event.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
-        if (event.key === "Home") next = 0;
-        if (event.key === "End") next = tabButtons.length - 1;
-        if (next === null) return;
-        event.preventDefault();
-        openTab(tabButtons[next].dataset.tab);
-        tabButtons[next].focus();
+    // 열려 있는 동안 Tab / Shift+Tab 이 모달 안에서만 돌도록
+    dialog.addEventListener("keydown", function (event) {
+        if (event.key !== "Tab") return;
+        const items = Array.prototype.filter.call(
+            dialog.querySelectorAll("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])"),
+            function (el) { return !el.disabled && el.offsetParent !== null; }
+        );
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !items.includes(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
+    // 바깥 어두운 영역 클릭 시 닫기 (모달 상자 안 클릭은 무시)
+    dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) closeModal(dialog);
     });
 });
+
+// 공통 이벤트 처리: 여는 버튼·닫는 버튼을 한 곳에서 처리 (이벤트 위임)
+document.addEventListener("click", function (event) {
+    const opener = event.target.closest("[data-modal-open]");
+    if (opener && !opener.disabled) {
+        openModal(opener.dataset.modalOpen, opener);
+        return;
+    }
+    const closer = event.target.closest("[data-modal-close]");
+    if (closer) closeModal(closer.closest("dialog.modal"));
+});
+
+
+// -----------------------------------------
+// 6주차 ① 탭 UI → 12주차 initTabs 컴포넌트로 적용
+// -----------------------------------------
+const featureTabs = initTabs(document.querySelector("#tabs [role=\"tablist\"]"));
 
 
 // -----------------------------------------
@@ -378,6 +564,8 @@ const savedCount = document.querySelector("#saved-count");
 const savedSearch = document.querySelector("#saved-search");
 const filterButtons = document.querySelectorAll(".filter-button");
 let currentFilter = "all"; // 10주차: 선택한 관계 상황 필터
+const clearAllButton = document.querySelector("#btn-clear-all"); // 12주차
+const savedNotice = document.querySelector("#saved-notice");     // 12주차
 const savedList = document.querySelector("#saved-list");
 const savedEmpty = document.querySelector("#saved-empty");
 const savedEmptyText = document.querySelector("#saved-empty-text");
@@ -698,6 +886,10 @@ savedSearch.addEventListener("input", renderSaved);
 
 // 10주차: 필터 버튼 - 선택 표시(aria-pressed)와 목록을 함께 갱신
 function updateFilterButtons() {
+    // 12주차: 비울 답장이 없으면 '보관함 모두 비우기' 비활성화
+    clearAllButton.disabled = savedReplies.length === 0;
+    clearAllButton.textContent = savedReplies.length === 0 ? "비울 답장 없음" : "보관함 모두 비우기 (" + savedReplies.length + "개)";
+    if (savedReplies.length > 0) savedNotice.textContent = "";
     filterButtons.forEach(function (button) {
         const value = button.dataset.filter;
         const count = value === "all"
@@ -1325,3 +1517,62 @@ mobileQuery.addEventListener("change", function () {
 setMenuOpen(false);
 updateHeaderHeight();
 setCurrentMenu(findCurrentSection());
+
+
+
+// -----------------------------------------
+// 12주차: 컴포넌트를 서비스에 적용
+// -----------------------------------------
+
+// 아코디언 적용: 이용 방법 > 자주 묻는 질문
+const faqStatus = document.querySelector("#faq-status");
+const faqToggleAll = document.querySelector("#faq-toggle-all");
+
+const faqAccordion = initAccordion(document.querySelector("#faq"), {
+    onChange: function (openCount, total) {
+        // 현재 상태를 문구로 표시하고, '모두 펼치기/접기' 버튼 이름도 상태에 맞춤
+        faqStatus.textContent = "질문 " + total + "개 중 " + openCount + "개 펼쳐짐";
+        const allOpen = openCount === total;
+        faqToggleAll.textContent = allOpen ? "모두 접기" : "모두 펼치기";
+        faqToggleAll.setAttribute("aria-expanded", allOpen ? "true" : "false");
+    }
+});
+
+faqToggleAll.addEventListener("click", function () {
+    faqAccordion.setAll(faqAccordion.countOpen() !== faqAccordion.total);
+});
+
+
+// 모달 적용 ①: 개인정보 저장 안내 → '동의하고 닫기'를 누르면 동의 체크
+const privacyModal = document.querySelector("#privacy-modal");
+const agreeCheckbox = document.querySelector("#notify-agree");
+
+document.querySelector("#privacy-agree").addEventListener("click", function () {
+    agreeCheckbox.checked = true;
+    agreeCheckbox.dispatchEvent(new Event("change")); // 9주차 검사 로직에 '동의함' 반영
+    closeModal(privacyModal, agreeCheckbox);           // 닫은 뒤 체크박스로 초점 이동
+});
+
+
+// 모달 적용 ②: 보관함 모두 비우기 확인
+const clearModal = document.querySelector("#clear-modal");
+clearModal.dataset.fallbackFocus = "#saved-title";
+document.querySelector("#saved-title").setAttribute("tabindex", "-1");
+
+clearModal.addEventListener("modal:open", function () {
+    document.querySelector("#clear-count").textContent = savedReplies.length; // 열 때마다 최신 개수 표시
+});
+
+document.querySelector("#clear-confirm").addEventListener("click", function () {
+    const removed = savedReplies.length;
+    savedReplies = [];
+    persistSaved();
+    hideUndo();
+    closeDetail();
+    currentFilter = "all";
+    savedSearch.value = "";
+    renderSaved();
+    syncSaveButton();
+    savedNotice.textContent = "🗑 저장한 답장 " + removed + "개를 모두 삭제했어요.";
+    closeModal(clearModal, document.querySelector("#saved-title")); // 버튼이 비활성화되므로 보관함 제목으로 초점
+});

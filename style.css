@@ -1,6 +1,6 @@
 /* =========================================
    Amor AI - CSS
-   3주차 디자인 / 4주차 반응형 / 5·6·7·9·10주차·중간고사 기능 / 11주차 접근성
+   3주차 디자인 / 4주차 반응형 / 5·6·7·9·10주차·중간고사 기능 / 11주차 접근성 / 12주차 UI 컴포넌트
    ========================================= */
 
 /* 4주차: 패딩·테두리를 너비 안에 포함시켜 가로 넘침 방지 */
@@ -1260,6 +1260,244 @@ h3.step-title {
 }
 
 /* =========================================
+   12주차: 재사용 UI 컴포넌트 공통 스타일
+   ========================================= */
+
+/* 공통 버튼 크기·종류 (여러 컴포넌트에서 같이 사용) */
+button.small {
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+button.danger-solid {
+    color: #ffffff;
+    background-color: #c92a2a;
+    border: 1px solid #c92a2a;
+}
+
+button.danger-solid:hover {
+    background-color: #a51111;
+}
+
+/* 글자 링크처럼 보이는 버튼 (보조 동작) */
+button.text-button {
+    width: auto;
+    margin: 6px 0 0;
+    padding: 4px 2px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #c2255c;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+button.text-button:hover {
+    color: #a61e4d;
+    background: none;
+}
+
+/* ---------- 아코디언 ---------- */
+.sub-title {
+    margin: 28px 0 10px;
+    font-size: 18px;
+    color: #222222;
+}
+
+.accordion-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.accordion-status {
+    margin: 0;
+    font-size: 14px;
+    color: #5c636a;
+}
+
+.accordion {
+    border: 1px solid #f8d0da;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.accordion-item + .accordion-item {
+    border-top: 1px solid #f8d0da;
+}
+
+.accordion-heading {
+    margin: 0;
+    font-size: inherit;
+}
+
+button.accordion-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: left;
+    color: #222222;
+    background-color: #ffffff;
+    border: none;
+    border-radius: 0;
+    word-break: keep-all;
+}
+
+button.accordion-trigger:hover {
+    color: #a61e4d;
+    background-color: #fff0f3;
+}
+
+/* 펼친 질문: 배경색 + 왼쪽 굵은 선 + '접기' 문구로 상태 표시 */
+.accordion-item.is-open button.accordion-trigger {
+    color: #a61e4d;
+    background-color: #fff0f3;
+    box-shadow: inset 5px 0 0 #c2255c;
+}
+
+button.accordion-trigger:focus-visible {
+    outline: 3px solid #1c7ed6;
+    outline-offset: -3px;
+}
+
+.accordion-state {
+    flex: none;
+    padding: 2px 10px;
+    font-size: 13px;
+    color: #5c636a;
+    background-color: #f1f3f5;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.accordion-item.is-open .accordion-state {
+    color: #ffffff;
+    background-color: #c2255c;
+}
+
+.accordion-panel {
+    padding: 4px 20px 16px;
+    background-color: #fff0f3;
+    word-break: keep-all;
+}
+
+.accordion-panel p {
+    margin: 0;
+}
+
+kbd {
+    padding: 1px 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background-color: #ffffff;
+    border: 1px solid #adb5bd;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+}
+
+/* ---------- 모달 ---------- */
+body.modal-open {
+    overflow: hidden;
+}
+
+dialog.modal {
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    padding: 0;
+    color: #333333;
+    background-color: #ffffff;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    overflow: auto;
+}
+
+dialog.modal::backdrop {
+    background-color: rgba(33, 37, 41, 0.6);
+}
+
+.modal-box {
+    position: relative;
+    padding: 28px 28px 24px;
+    word-break: keep-all;
+}
+
+.modal-title {
+    margin: 0 44px 14px 0;
+    font-size: 20px;
+}
+
+button.modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+    color: #495057;
+    background-color: #f1f3f5;
+    border: none;
+    border-radius: 50%;
+}
+
+button.modal-close:hover {
+    color: #ffffff;
+    background-color: #495057;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modal-actions button {
+    flex: 1;
+    margin: 0;
+    word-break: keep-all;
+}
+
+/* 보관함 요약 줄: 결과 수 + 비우기 버튼 */
+.saved-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 14px 0 10px;
+}
+
+.saved-summary .saved-count {
+    margin: 0;
+}
+
+.saved-notice {
+    margin: 0 0 10px;
+    font-weight: bold;
+    color: #2f6f3a;
+}
+
+.saved-notice:empty {
+    display: none;
+}
+
+/* =========================================
    4주차: 768px 이하 (태블릿·모바일)
    ========================================= */
 @media (max-width: 768px) {
@@ -1449,5 +1687,36 @@ h3.step-title {
 
     .filter-button {
         width: 100%;
+    }
+
+    /* 12주차: 컴포넌트 모바일 배치 */
+    button.small,
+    button.text-button {
+        width: auto;
+    }
+
+    button.modal-close {
+        width: 40px;
+    }
+
+    .saved-summary button.small {
+        width: 100%;
+    }
+
+    .modal-box {
+        padding: 24px 18px 18px;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+
+    button.accordion-trigger {
+        padding: 12px 14px;
+        font-size: 15px;
     }
 }
