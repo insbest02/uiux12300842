@@ -435,23 +435,82 @@ function fillSummary() {
 }
 
 // ⑤ 완료 화면
+// -----------------------------------------
+// 13주차 수정: 추천 답장을 고민 내용에 맞춰 더 구체적으로
+// 근거: 사용자 테스트 P01 사후 응답 "조금 더 내용이 구체적이었으면 좋겠다" (쉬움 3점)
+// 고민 내용에서 상황 단어를 찾아 맞춤 문장을 덧붙이고, 추천 이유와 보내기 전 팁을 함께 보여 줌
+// -----------------------------------------
+const concernTopics = [
+    { label: "연락·답장", words: ["연락", "답장", "카톡", "문자", "읽씹", "늦게", "늦어", "늦었"], line: "연락이 늦어서 신경 쓰이게 했다면 미안해." },
+    { label: "약속·만남", words: ["약속", "데이트", "주말", "만나", "보자"], line: "이번 주에 시간 맞춰서 얼굴 보고 얘기하자." },
+    { label: "서운한 마음", words: ["서운", "섭섭", "속상", "상처"], line: "네가 서운했던 마음, 가볍게 넘기지 않을게." },
+    { label: "기념일·선물", words: ["생일", "기념일", "선물"], line: "다가오는 날은 내가 제대로 챙길게." },
+    { label: "바쁜 일상", words: ["바빠", "바쁘", "야근", "시험", "일이 많"], line: "요즘 바빠도 너를 계속 생각하고 있어." }
+];
+
+const relationReasons = {
+    some: "썸 단계에서는 부담을 주지 않으면서 다음 대화나 만남으로 자연스럽게 이어지는 말이 좋아요.",
+    dating: "연애 중에는 상대의 하루를 먼저 챙기고, 내 마음을 솔직하게 표현하는 말이 좋아요.",
+    fight: "다툰 뒤에는 누가 옳은지보다 내 잘못을 먼저 인정하고 대화를 다시 여는 말이 좋아요."
+};
+const toneReasons = {
+    sweet: "'다정하게'를 골라서 따뜻한 표현을 넣었어요.",
+    honest: "'솔직하게'를 골라서 하고 싶은 말을 돌리지 않고 담았어요.",
+    fun: "'유쾌하게'를 골라서 가볍게 웃을 수 있는 표현을 넣었어요."
+};
+const relationTips = {
+    some: "보낸 뒤 연달아 메시지를 보내기보다 상대의 반응을 기다려 보세요.",
+    dating: "짧게라도 상대의 하루를 묻는 질문을 하나 덧붙이면 대화가 이어져요.",
+    fight: "감정이 조금 가라앉은 뒤에 보내고, 변명보다 다음에 어떻게 할지를 덧붙여 보세요."
+};
+
+// 고민 내용에서 상황 찾기 (최대 2개)
+function findConcernTopics(concern) {
+    return concernTopics.filter(function (topic) {
+        return topic.words.some(function (word) { return concern.includes(word); });
+    }).slice(0, 2);
+}
+
 function showResult() {
     const relation = getSelectedRelation();
     const tone = toneSelect.value;
+    const concern = concernInput.value.trim();
+    const base = consultReplies[relation][tone];
+    const topics = findConcernTopics(concern);
+    const tailored = topics.map(function (topic) { return topic.line; }).join(" ");
+    const fullReply = tailored ? base + " " + tailored : base;
 
     document.querySelector("#result-title").textContent =
         nicknameInput.value.trim() + "님을 위한 추천 답장이 도착했어요";
-    document.querySelector("#result-reply").textContent = "\"" + consultReplies[relation][tone] + "\"";
+
+    // 고민에 맞춰 덧붙인 문장은 굵게 표시
+    const replyEl = document.querySelector("#result-reply");
+    replyEl.textContent = "\"" + base;
+    if (tailored) {
+        replyEl.appendChild(document.createTextNode(" "));
+        const strong = document.createElement("strong");
+        strong.className = "tailored";
+        strong.textContent = tailored;
+        replyEl.appendChild(strong);
+    }
+    replyEl.appendChild(document.createTextNode("\""));
+
     document.querySelector("#result-meta").textContent =
         relationLabels[relation] + " · " + toneLabels[tone];
+
+    document.querySelector("#detail-keyword").textContent = topics.length > 0
+        ? "'" + topics.map(function (t) { return t.label; }).join("', '") + "' → 굵게 표시한 문장을 고민에 맞춰 덧붙였어요."
+        : "특별한 상황 단어를 찾지 못했어요. 고민에 '연락', '약속', '서운' 같은 상황을 적으면 더 구체적인 답장을 추천해 드려요.";
+    document.querySelector("#detail-reason").textContent = relationReasons[relation] + " " + toneReasons[tone];
+    document.querySelector("#detail-tip").textContent = relationTips[relation];
 
     // 중간고사: 보관함에 저장할 현재 결과 기억
     currentResult = {
         nickname: nicknameInput.value.trim(),
-        concern: concernInput.value.trim(),
+        concern: concern,
         relation: relation,
         tone: tone,
-        reply: consultReplies[relation][tone]
+        reply: fullReply
     };
     resetSaveState();
     document.querySelector("#copy-feedback-result").textContent = "";

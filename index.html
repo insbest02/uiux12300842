@@ -216,12 +216,22 @@
         <div class="step-panel" data-step="5">
             <span class="done-badge">✅ 상담 완료</span>
             <h3 class="step-title" id="result-title" tabindex="-1"></h3>
-            <p class="example-note"><span class="example-tag">상황별 예시</span> 실제 대화를 분석한 결과가 아니라, 고른 상황·톤에 맞춘 예시 문장이에요.</p>
+            <p class="example-note"><span class="example-tag">상황별 예시</span> 실제 대화를 분석한 결과가 아니라, 고른 상황·톤과 고민에 적은 내용을 바탕으로 만든 예시 문장이에요.</p>
             <p class="result-reply" id="result-reply"></p>
             <p class="result-meta" id="result-meta"></p>
             <div class="copy-row">
                 <button type="button" class="secondary copy-button" id="btn-copy-result">추천 답장 복사</button>
                 <span class="copy-feedback" id="copy-feedback-result" aria-live="polite"></span>
+            </div>
+
+            <!-- 13주차 수정 (사용자 테스트 P01 "조금 더 내용이 구체적이었으면"): 고민 맞춤 문장 + 추천 이유 + 보내기 전 팁 -->
+            <div class="reply-detail">
+                <h4 class="reply-detail-title">왜 이 답장일까요?</h4>
+                <dl class="reply-detail-list">
+                    <div><dt>내 고민에서 찾은 상황</dt><dd id="detail-keyword"></dd></div>
+                    <div><dt>추천 이유</dt><dd id="detail-reason"></dd></div>
+                    <div><dt>보내기 전 팁</dt><dd id="detail-tip"></dd></div>
+                </dl>
             </div>
 
             <div class="save-box">

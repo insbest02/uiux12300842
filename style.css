@@ -1547,6 +1547,54 @@ button.modal-close:hover {
     font-weight: bold;
 }
 
+/* 13주차 수정: 추천 답장 자세히 (고민 맞춤 문장, 추천 이유, 팁) */
+.result-reply strong.tailored {
+    color: #7a1238;
+    text-decoration: underline;
+    text-decoration-color: #f06595;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+.reply-detail {
+    margin-top: 16px;
+    padding: 16px;
+    background-color: #ffffff;
+    border: 1px solid #f8d0da;
+    border-radius: 10px;
+}
+
+.reply-detail-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #222222;
+}
+
+.reply-detail-list {
+    margin: 0;
+}
+
+.reply-detail-list div {
+    padding: 8px 0;
+    border-top: 1px dashed #f4a6b8;
+}
+
+.reply-detail-list div:first-child {
+    padding-top: 0;
+    border-top: none;
+}
+
+.reply-detail-list dt {
+    font-size: 14px;
+    font-weight: bold;
+    color: #a61e4d;
+}
+
+.reply-detail-list dd {
+    margin: 2px 0 0;
+    word-break: keep-all;
+}
+
 /* =========================================
    4주차: 768px 이하 (태블릿·모바일)
    ========================================= */
