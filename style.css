@@ -1,6 +1,6 @@
 /* =========================================
    Amor AI - CSS
-   3주차 디자인 / 4주차 반응형 / 5·6·7·9·10주차·중간고사 기능 / 11주차 접근성 / 12주차 UI 컴포넌트
+   3주차 디자인 / 4주차 반응형 / 5·6·7·9·10주차·중간고사 기능 / 11주차 접근성 / 12주차 UI 컴포넌트 / 13주차 상태 복구
    ========================================= */
 
 /* 4주차: 패딩·테두리를 너비 안에 포함시켜 가로 넘침 방지 */
@@ -1495,6 +1495,56 @@ button.modal-close:hover {
 
 .saved-notice:empty {
     display: none;
+}
+
+/* =========================================
+   13주차: 작성 상태 복구 안내
+   ========================================= */
+.restore-notice {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    color: #1c3d5a;
+    background-color: #e7f5ff;
+    border: 1px solid #74c0fc;
+    border-left: 6px solid #1c7ed6;
+    border-radius: 8px;
+    word-break: keep-all;
+}
+
+.restore-text {
+    margin: 0 0 10px;
+    font-weight: bold;
+}
+
+.restore-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.restore-actions button {
+    margin: 0;
+}
+
+.draft-status {
+    margin: -12px 0 14px;
+    font-size: 13px;
+    color: #5c636a;
+}
+
+.draft-status:empty {
+    display: none;
+}
+
+.draft-status.done {
+    color: #2f6f3a;
+    font-weight: bold;
+}
+
+.draft-status.warn {
+    color: #a33d0a;
+    font-weight: bold;
 }
 
 /* =========================================

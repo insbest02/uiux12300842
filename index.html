@@ -122,6 +122,15 @@
     <section id="consult" aria-labelledby="consult-title">
         <h2 id="consult-title">AI 답장 상담</h2>
 
+        <!-- 13주차: 새로고침 후 작성 중이던 상담을 복구했을 때 안내 -->
+        <div class="restore-notice" id="restore-notice" role="status" hidden>
+            <p class="restore-text" id="restore-text"></p>
+            <div class="restore-actions">
+                <button type="button" class="secondary small" id="btn-restore-continue">이어서 작성하기</button>
+                <button type="button" class="text-button" id="btn-restore-reset">처음부터 다시 하기</button>
+            </div>
+        </div>
+
         <ol class="progress" aria-label="상담 진행 단계">
             <li>시작</li>
             <li>입력</li>
@@ -129,6 +138,7 @@
             <li>확인</li>
             <li>완료</li>
         </ol>
+        <p class="draft-status" id="draft-status"></p>
 
         <!-- ① 시작 -->
         <div class="step-panel active" data-step="1">

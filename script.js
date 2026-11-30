@@ -9,6 +9,7 @@
 // 10주차: 현재 위치 메뉴(aria-current), 모바일 메뉴(aria-expanded), 보관함 필터 버튼(aria-pressed)
 // 11주차: 접근성 - 탭 방향키, 단계 이동 시 초점 이동, 오류-입력칸 연결(aria-invalid), 버튼 이름, 움직임 줄이기
 // 12주차: 재사용 UI 컴포넌트 - initTabs(탭), initAccordion(아코디언), openModal/closeModal(모달)
+// 13주차: 작성 상태 복구 - 상담 입력값·선택값·진행 단계를 탭에 임시 보관하고 새로고침 후 복구
 // =========================================
 
 
@@ -341,6 +342,7 @@ function goToStep(step, moveFocus) {
         const title = activePanel.querySelector(".step-title");
         if (title) title.focus();
     }
+    saveDraft(); // 13주차: 단계가 바뀔 때마다 진행 단계 임시 저장
 }
 
 // 오류 표시 / 지우기
@@ -485,6 +487,7 @@ function resetConsult() {
     currentResult = null;   // 중간고사: 저장 상태도 초기화 (보관함 목록은 유지)
     resetSaveState();
     goToStep(1);
+    clearDraft();           // 13주차: 처음부터 다시 하면 임시 저장값도 삭제
 }
 
 // 버튼 클릭 연결
@@ -673,6 +676,10 @@ function handleSave() {
 
     showSaveFeedback("💾 보관함에 저장했어요! 지금 " + savedReplies.length + "개가 보관되어 있어요.", "success");
     syncSaveButton();
+
+    // 13주차: 최종 저장에 성공했으니 임시 저장값 삭제
+    clearDraft();
+    setDraftStatus("보관함에 저장을 마쳐서 임시 저장한 작성 내용은 지웠어요.", "done");
 }
 
 // ---- 보관함 목록: 찾기 ----
@@ -1576,3 +1583,126 @@ document.querySelector("#clear-confirm").addEventListener("click", function () {
     savedNotice.textContent = "🗑 저장한 답장 " + removed + "개를 모두 삭제했어요.";
     closeModal(clearModal, document.querySelector("#saved-title")); // 버튼이 비활성화되므로 보관함 제목으로 초점
 });
+
+
+
+// -----------------------------------------
+// 13주차: 작성 상태 복구 (새로고침해도 상담을 이어서 하기)
+// - 저장 위치: sessionStorage → 같은 탭에서만 유지, 탭을 닫으면 자동 삭제
+// - 저장 내용: 진행 단계, 닉네임, 고민, 관계 상황, 답장 톤, 메모
+// - 삭제 시점: '다시 상담하기'·'처음부터 다시 하기', 보관함에 최종 저장 성공
+// -----------------------------------------
+var DRAFT_KEY = "amor-consult-draft"; // var: 위쪽 7주차 코드에서 먼저 불려도 오류가 나지 않도록
+var stepLabels = { 1: "시작", 2: "입력", 3: "선택", 4: "확인", 5: "완료" };
+var draftReady = false; // 페이지 준비가 끝나기 전에는 임시 저장하지 않음
+
+function currentStep() {
+    const panel = document.querySelector(".step-panel.active");
+    return panel ? Number(panel.dataset.step) : 1;
+}
+
+function setDraftStatus(text, type) {
+    const status = document.querySelector("#draft-status");
+    status.textContent = text;
+    status.className = "draft-status" + (type ? " " + type : "");
+}
+
+function readDraft() {
+    try {
+        return JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+    } catch (e) {
+        return null;
+    }
+}
+
+function saveDraft() {
+    if (!draftReady) return;
+    const draft = {
+        step: currentStep(),
+        nickname: nicknameInput.value,
+        concern: concernInput.value,
+        relation: getSelectedRelation(),
+        tone: toneSelect.value,
+        memo: memoInput.disabled ? "" : memoInput.value,
+        time: Date.now()
+    };
+    const empty = !draft.nickname.trim() && !draft.concern.trim() && !draft.relation && !draft.tone;
+    if (draft.step === 1 && empty) {
+        clearDraft(); // 아무것도 안 쓴 시작 화면은 저장할 필요 없음
+        return;
+    }
+    try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        const t = new Date(draft.time);
+        const hhmm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+        setDraftStatus("✓ 작성 중인 내용이 이 탭에 임시 저장됐어요 (" + hhmm + ")", "saved");
+    } catch (e) {
+        setDraftStatus("⚠ 이 브라우저 설정에서는 임시 저장을 할 수 없어요. 새로고침하면 작성 내용이 사라질 수 있어요.", "warn");
+    }
+}
+
+function clearDraft() {
+    try {
+        sessionStorage.removeItem(DRAFT_KEY);
+    } catch (e) {
+        // 저장소를 쓸 수 없는 환경이면 지울 것도 없음
+    }
+    document.querySelector("#restore-notice").hidden = true;
+    setDraftStatus("", "");
+}
+
+// 새로고침 후: 임시 저장값으로 입력·선택·단계·화면을 되살림
+function restoreDraft() {
+    const draft = readDraft();
+    if (!draft) return;
+
+    nicknameInput.value = draft.nickname || "";
+    concernInput.value = draft.concern || "";
+    relationInputs.forEach(function (input) {
+        input.checked = input.value === draft.relation;
+    });
+    toneSelect.value = toneLabels[draft.tone] ? draft.tone : "";
+    updateConcernCount();
+
+    // 저장된 단계가 값과 맞지 않으면 고쳐야 할 단계로 되돌림
+    let step = Number(draft.step) || 1;
+    const inputOk = nicknameInput.value.trim() !== "" && concernInput.value.trim().length >= MIN_CONCERN;
+    const choiceOk = relationLabels[getSelectedRelation()] && toneSelect.value !== "";
+    if (step >= 3 && !inputOk) step = 2;
+    if (step >= 4 && !choiceOk) step = 3;
+    if (step < 2 && (nicknameInput.value || concernInput.value)) step = 2;
+
+    if (step === 4) fillSummary();
+    if (step === 5) {
+        showResult();                       // 추천 답장 화면 다시 만들기
+        if (!memoInput.disabled) memoInput.value = draft.memo || "";
+    }
+    goToStep(step, false);
+
+    document.querySelector("#restore-text").textContent =
+        "↩ 새로고침 전에 작성하던 상담을 불러왔어요. 입력한 내용을 그대로 두었으니 '" +
+        stepLabels[step] + "' 단계부터 이어서 하면 돼요.";
+    document.querySelector("#restore-notice").hidden = false;
+}
+
+// 입력·선택할 때마다 임시 저장
+nicknameInput.addEventListener("input", saveDraft);
+concernInput.addEventListener("input", saveDraft);
+memoInput.addEventListener("input", saveDraft);
+toneSelect.addEventListener("change", saveDraft);
+relationInputs.forEach(function (input) {
+    input.addEventListener("change", saveDraft);
+});
+
+document.querySelector("#btn-restore-continue").addEventListener("click", function () {
+    document.querySelector("#restore-notice").hidden = true;
+    const title = document.querySelector(".step-panel.active .step-title");
+    if (title) title.focus();
+});
+
+document.querySelector("#btn-restore-reset").addEventListener("click", function () {
+    resetConsult(); // 입력값·오류·단계 초기화 + 임시값 삭제
+});
+
+draftReady = true;
+restoreDraft();
