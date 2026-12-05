@@ -1,6 +1,6 @@
 /* =========================================
    Amor AI - CSS
-   3주차 디자인 / 4주차 반응형 / 5·6·7·9·10주차·중간고사 기능 / 11주차 접근성 / 12주차 UI 컴포넌트 / 13주차 상태 복구
+   3주차 디자인 / 4주차 반응형 / 5·6·7·9·10주차·중간고사 기능 / 11주차 접근성 / 12주차 UI 컴포넌트 / 13주차 상태 복구 / 14주차 사용성 개선
    ========================================= */
 
 /* 4주차: 패딩·테두리를 너비 안에 포함시켜 가로 넘침 방지 */
@@ -97,7 +97,7 @@ body {
 
 .menu a.current::before {
     content: "● ";
-    font-size: 10px;
+    font-size: 14px;
     vertical-align: middle;
 }
 
@@ -393,7 +393,7 @@ select {
     flex: 1;
     margin: 0;
     padding: 8px 4px;
-    font-size: 13px;
+    font-size: 14px;
     text-align: center;
     color: #5c636a;
     background-color: #f8f9fa;
@@ -471,7 +471,7 @@ select {
 
 .char-count {
     margin: 6px 0 0;
-    font-size: 13px;
+    font-size: 14px;
     text-align: right;
     color: #5c636a;
 }
@@ -707,7 +707,7 @@ section,
 
 .saved-meta {
     margin: 0 0 4px;
-    font-size: 13px;
+    font-size: 14px;
     color: #5c636a;
 }
 
@@ -780,7 +780,7 @@ button.danger:hover {
 
 .saved-detail-label {
     margin: 0 0 4px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
     color: #c2255c;
 }
@@ -839,7 +839,7 @@ button.danger:hover {
 
 .example-note {
     margin: 0 0 8px;
-    font-size: 13px;
+    font-size: 14px;
     color: #5c636a;
     word-break: keep-all;
 }
@@ -848,7 +848,7 @@ button.danger:hover {
     display: inline-block;
     margin-right: 4px;
     padding: 2px 8px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: bold;
     color: #5f3dc4;
     background-color: #f3f0ff;
@@ -927,7 +927,7 @@ button.danger:hover {
     display: inline-block;
     margin-left: 4px;
     padding: 1px 6px;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: bold;
     vertical-align: middle;
     border-radius: 4px;
@@ -945,7 +945,7 @@ button.danger:hover {
 
 .help {
     margin: 6px 0 0;
-    font-size: 13px;
+    font-size: 14px;
     color: #5c636a;
     word-break: keep-all;
 }
@@ -1126,7 +1126,7 @@ button.danger:hover {
     min-width: 22px;
     margin-left: 2px;
     padding: 0 6px;
-    font-size: 12px;
+    font-size: 14px;
     text-align: center;
     color: #495057;
     background-color: #f1f3f5;
@@ -1375,7 +1375,7 @@ button.accordion-trigger:focus-visible {
 .accordion-state {
     flex: none;
     padding: 2px 10px;
-    font-size: 13px;
+    font-size: 14px;
     color: #5c636a;
     background-color: #f1f3f5;
     border-radius: 999px;
@@ -1400,7 +1400,7 @@ button.accordion-trigger:focus-visible {
 kbd {
     padding: 1px 6px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     background-color: #ffffff;
     border: 1px solid #adb5bd;
     border-bottom-width: 2px;
@@ -1529,7 +1529,7 @@ button.modal-close:hover {
 
 .draft-status {
     margin: -12px 0 14px;
-    font-size: 13px;
+    font-size: 14px;
     color: #5c636a;
 }
 
@@ -1593,6 +1593,72 @@ button.modal-close:hover {
 .reply-detail-list dd {
     margin: 2px 0 0;
     word-break: keep-all;
+}
+
+/* =========================================
+   14주차: 사용성 개선
+   - 모든 글씨 최소 14px (11~13px였던 진행 단계·필수 표시·도움말·안내 문구 등)
+   ========================================= */
+
+/* 첫 화면 바로가기 버튼 */
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 28px;
+}
+
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 12px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 999px;
+}
+
+.button-link.primary {
+    color: #ffffff;
+    background-color: #c2255c;
+    border: 2px solid #c2255c;
+}
+
+.button-link.primary:hover {
+    background-color: #a61e4d;
+    border-color: #a61e4d;
+}
+
+.button-link.secondary {
+    color: #c2255c;
+    background-color: #ffffff;
+    border: 2px solid #c2255c;
+}
+
+.button-link.secondary:hover {
+    background-color: #fff0f3;
+}
+
+/* 완료 화면: 추천 이유 아코디언 */
+.reply-why {
+    margin-top: 18px;
+}
+
+.accordion-sub {
+    display: block;
+    word-break: keep-all;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: normal;
+    color: #5c636a;
+}
+
+.reply-why .accordion-panel {
+    padding: 12px 16px 16px;
 }
 
 /* =========================================
@@ -1713,7 +1779,7 @@ button.modal-close:hover {
     /* 7주차: 상담 흐름 모바일 */
     .progress li {
         padding: 6px 2px;
-        font-size: 12px;
+        font-size: 14px;
     }
 
     .choices {
@@ -1816,5 +1882,19 @@ button.modal-close:hover {
     button.accordion-trigger {
         padding: 12px 14px;
         font-size: 15px;
+    }
+
+    /* 14주차: 첫 화면 버튼은 모바일에서 한 줄에 하나씩, 누르기 쉬운 크기로 */
+    .hero-actions {
+        flex-direction: column;
+    }
+
+    .button-link {
+        width: 100%;
+    }
+
+    .progress li {
+        padding: 6px 0;
+        letter-spacing: -0.3px;
     }
 }

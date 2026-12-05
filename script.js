@@ -10,6 +10,7 @@
 // 11주차: 접근성 - 탭 방향키, 단계 이동 시 초점 이동, 오류-입력칸 연결(aria-invalid), 버튼 이름, 움직임 줄이기
 // 12주차: 재사용 UI 컴포넌트 - initTabs(탭), initAccordion(아코디언), openModal/closeModal(모달)
 // 13주차: 작성 상태 복구 - 상담 입력값·선택값·진행 단계를 탭에 임시 보관하고 새로고침 후 복구
+// 14주차: 사용성 개선 - 첫 화면 상담 바로가기, 완료 화면 저장 위치·추천 이유 접기, 모바일 글씨 크기
 // =========================================
 
 
@@ -1765,3 +1766,26 @@ document.querySelector("#btn-restore-reset").addEventListener("click", function 
 
 draftReady = true;
 restoreDraft();
+
+
+
+// -----------------------------------------
+// 14주차: 사용성 개선
+// -----------------------------------------
+
+// ① 첫 화면 "AI 답장 상담 시작하기": 상담 영역으로 이동하면서 바로 입력 단계를 열어 줌
+//    (작성 중인 상담이 있으면 그 단계 그대로 두고 제목으로 초점만 옮김)
+document.querySelector("#hero-start").addEventListener("click", function () {
+    setTimeout(function () {
+        if (currentStep() === 1) {
+            goToStep(2, false);
+            nicknameInput.focus();
+        } else {
+            const title = document.querySelector(".step-panel.active .step-title");
+            if (title) title.focus();
+        }
+    }, 0);
+});
+
+// ② 완료 화면의 "왜 이 답장일까요?"를 12주차 아코디언 컴포넌트로 접어 두기
+initAccordion(document.querySelector("#reply-why"));

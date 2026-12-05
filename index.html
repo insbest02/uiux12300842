@@ -54,6 +54,12 @@
         <h1 id="about-heading">Amor AI</h1>
         <p>당신의 연애를 이해하는 AI 대화 코치</p>
 
+        <!-- 14주차: 첫 화면에서 핵심 기능으로 바로 가는 버튼 -->
+        <div class="hero-actions">
+            <a class="button-link primary" href="#consult" id="hero-start"><span aria-hidden="true">💬</span> AI 답장 상담 시작하기</a>
+            <a class="button-link secondary" href="#saved">내 답장 보관함 보기</a>
+        </div>
+
         <h2 id="about-title">서비스 소개</h2>
         <p>Amor AI는 대화 내용을 분석해 상대방의 마음을 이해하고,
             더 나은 관계를 만들어갈 수 있도록 맞춤형 조언을 제공하는 AI 연애 코칭 서비스입니다.</p>
@@ -224,16 +230,7 @@
                 <span class="copy-feedback" id="copy-feedback-result" aria-live="polite"></span>
             </div>
 
-            <!-- 13주차 수정 (사용자 테스트 P01 "조금 더 내용이 구체적이었으면"): 고민 맞춤 문장 + 추천 이유 + 보내기 전 팁 -->
-            <div class="reply-detail">
-                <h4 class="reply-detail-title">왜 이 답장일까요?</h4>
-                <dl class="reply-detail-list">
-                    <div><dt>내 고민에서 찾은 상황</dt><dd id="detail-keyword"></dd></div>
-                    <div><dt>추천 이유</dt><dd id="detail-reason"></dd></div>
-                    <div><dt>보내기 전 팁</dt><dd id="detail-tip"></dd></div>
-                </dl>
-            </div>
-
+            <!-- 14주차: 저장(핵심 행동)을 추천 답장 바로 아래로 올림 -->
             <div class="save-box">
                 <label for="save-memo">메모 (선택, 20자 이내)</label>
                 <input type="text" id="save-memo" placeholder="예) 내일 아침에 보내기" aria-describedby="memo-error save-feedback">
@@ -244,6 +241,25 @@
             <div class="step-actions">
                 <button type="button" class="secondary" id="btn-restart">다시 상담하기</button>
                 <button type="button" id="btn-save">보관함에 저장</button>
+            </div>
+
+            <!-- 13주차 수정 (P01 "조금 더 내용이 구체적이었으면") + 14주차: 12주차 아코디언 컴포넌트로 접어 두기 -->
+            <div class="accordion reply-why" id="reply-why">
+                <div class="accordion-item">
+                    <h4 class="accordion-heading">
+                        <button type="button" class="accordion-trigger" id="reply-why-trigger" aria-expanded="false" aria-controls="reply-why-panel">
+                            <span class="accordion-question">왜 이 답장일까요? <span class="accordion-sub">찾은 상황 · 추천 이유 · 보내기 전 팁</span></span>
+                            <span class="accordion-state" aria-hidden="true">펼치기 ＋</span>
+                        </button>
+                    </h4>
+                    <div class="accordion-panel" id="reply-why-panel" role="region" aria-labelledby="reply-why-trigger" hidden>
+                        <dl class="reply-detail-list">
+                            <div><dt>내 고민에서 찾은 상황</dt><dd id="detail-keyword"></dd></div>
+                            <div><dt>추천 이유</dt><dd id="detail-reason"></dd></div>
+                            <div><dt>보내기 전 팁</dt><dd id="detail-tip"></dd></div>
+                        </dl>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
