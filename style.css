@@ -647,6 +647,18 @@ section,
     border-radius: 6px;
 }
 
+.save-feedback.error {
+    padding: 10px 12px;
+    color: #c92a2a;
+    background-color: #fff5f5;
+    border: 1px solid #ffc9c9;
+    border-radius: 6px;
+}
+
+.saved-notice.warn {
+    color: #a33d0a;
+}
+
 .save-feedback.warn {
     padding: 10px 12px;
     color: #a33d0a;

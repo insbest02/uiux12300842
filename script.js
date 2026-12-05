@@ -11,6 +11,7 @@
 // 12주차: 재사용 UI 컴포넌트 - initTabs(탭), initAccordion(아코디언), openModal/closeModal(모달)
 // 13주차: 작성 상태 복구 - 상담 입력값·선택값·진행 단계를 탭에 임시 보관하고 새로고침 후 복구
 // 14주차: 사용성 개선 - 첫 화면 상담 바로가기, 완료 화면 저장 위치·추천 이유 접기, 모바일 글씨 크기
+// 기말: 저장 실패 처리 - 브라우저가 저장을 막으면 성공으로 표시하지 않고, 답장·메모를 그대로 둔 채 다시 시도하게 함
 // =========================================
 
 
@@ -652,12 +653,24 @@ function loadSaved() {
     }
 }
 
+// 기말 수정: 저장에 성공했는지 true/false로 알려 줌
+// (전에는 실패해도 아무 표시 없이 넘어가서, 저장된 줄 알았던 답장이 새로고침 후 사라졌음)
 function persistSaved() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(savedReplies));
+        return true;
     } catch (e) {
-        // 저장소를 쓸 수 없는 환경이면 이번 방문 동안만 유지
+        return false;
     }
+}
+
+// 삭제·되돌리기·비우기처럼 목록을 바꿨는데 저장되지 않았을 때 알림
+function warnNotPersisted() {
+    // 목록을 다시 그린 뒤에 표시되도록 한 박자 늦춤
+    setTimeout(function () {
+        savedNotice.textContent = "⚠ 이 브라우저에 변경 내용을 저장하지 못했어요. 새로고침하면 이전 목록으로 돌아갈 수 있어요.";
+        savedNotice.className = "saved-notice warn";
+    }, 0);
 }
 
 function findSaved(id) {
@@ -730,7 +743,16 @@ function handleSave() {
         memo: memo,
         savedAt: now
     });
-    persistSaved();
+
+    // 기말 수정: 저장 실패 → 방금 넣은 항목을 되돌리고, 답장·메모·임시 저장값은 그대로 둔 채 다시 시도
+    if (!persistSaved()) {
+        savedReplies.shift();
+        renderSaved();
+        syncSaveButton();
+        saveButton.textContent = "다시 저장하기";
+        showSaveFeedback("✗ 보관함에 저장하지 못했어요. 브라우저 설정으로 저장이 막혀 있거나 저장 공간이 부족할 수 있어요. 답장과 메모는 그대로 있으니 '추천 답장 복사'로 먼저 챙겨 두고, 잠시 후 '다시 저장하기'를 눌러 주세요.", "error");
+        return;
+    }
     hideUndo();
     renderSaved();
 
@@ -916,7 +938,7 @@ function deleteReply(id) {
 
     const item = savedReplies[index];
     savedReplies.splice(index, 1);
-    persistSaved();
+    if (!persistSaved()) warnNotPersisted();
     lastDeleted = { item: item, index: index };
 
     if (openedId === id) closeDetail();
@@ -935,7 +957,7 @@ function undoDelete() {
     const index = Math.min(lastDeleted.index, savedReplies.length);
     savedReplies.splice(index, 0, lastDeleted.item);
     const restoredId = lastDeleted.item.id;
-    persistSaved();
+    if (!persistSaved()) warnNotPersisted();
     hideUndo();
     renderSaved();
     syncSaveButton();
@@ -956,7 +978,10 @@ function updateFilterButtons() {
     // 12주차: 비울 답장이 없으면 '보관함 모두 비우기' 비활성화
     clearAllButton.disabled = savedReplies.length === 0;
     clearAllButton.textContent = savedReplies.length === 0 ? "비울 답장 없음" : "보관함 모두 비우기 (" + savedReplies.length + "개)";
-    if (savedReplies.length > 0) savedNotice.textContent = "";
+    if (savedReplies.length > 0) {
+        savedNotice.textContent = "";
+        savedNotice.className = "saved-notice";
+    }
     filterButtons.forEach(function (button) {
         const value = button.dataset.filter;
         const count = value === "all"
@@ -1633,7 +1658,7 @@ clearModal.addEventListener("modal:open", function () {
 document.querySelector("#clear-confirm").addEventListener("click", function () {
     const removed = savedReplies.length;
     savedReplies = [];
-    persistSaved();
+    if (!persistSaved()) warnNotPersisted();
     hideUndo();
     closeDetail();
     currentFilter = "all";
