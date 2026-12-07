@@ -647,6 +647,10 @@ section,
     border-radius: 6px;
 }
 
+button.go-saved {
+    margin: 10px 0 0;
+}
+
 .save-feedback.error {
     padding: 10px 12px;
     color: #c92a2a;

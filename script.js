@@ -12,6 +12,7 @@
 // 13주차: 작성 상태 복구 - 상담 입력값·선택값·진행 단계를 탭에 임시 보관하고 새로고침 후 복구
 // 14주차: 사용성 개선 - 첫 화면 상담 바로가기, 완료 화면 저장 위치·추천 이유 접기, 모바일 글씨 크기
 // 기말: 저장 실패 처리 - 브라우저가 저장을 막으면 성공으로 표시하지 않고, 답장·메모를 그대로 둔 채 다시 시도하게 함
+// 기말: 저장 후 다음 행동 - '내 보관함에서 열어 보기'로 방금 저장한 답장을 바로 열기
 // =========================================
 
 
@@ -703,6 +704,7 @@ function resetSaveState() {
     saveFeedback.className = "save-feedback";
     saveButton.textContent = "보관함에 저장";
     saveButton.disabled = false;
+    document.querySelector("#btn-go-saved").hidden = true;
 }
 
 // 보관함 상태에 맞춰 저장 버튼 상태 맞추기 (삭제·되돌리기 후)
@@ -712,6 +714,8 @@ function syncSaveButton() {
     saveButton.disabled = saved;
     memoInput.disabled = saved;
     saveButton.textContent = saved ? "저장 완료" : "보관함에 저장";
+    // 기말: 보관함에 실제로 들어 있을 때만 '내 보관함에서 열어 보기' 표시
+    document.querySelector("#btn-go-saved").hidden = !saved;
 }
 
 function handleSave() {
@@ -1814,3 +1818,21 @@ document.querySelector("#hero-start").addEventListener("click", function () {
 
 // ② 완료 화면의 "왜 이 답장일까요?"를 12주차 아코디언 컴포넌트로 접어 두기
 initAccordion(document.querySelector("#reply-why"));
+
+
+
+// -----------------------------------------
+// 기말: 저장한 뒤 다음 행동 - 방금 저장한 답장을 보관함에서 바로 열기
+// (전에는 저장 후 "다시 상담하기"만 있고, 저장한 답장을 보려면 직접 스크롤해서 찾아야 했음)
+// -----------------------------------------
+document.querySelector("#btn-go-saved").addEventListener("click", function () {
+    if (!currentResult) return;
+    const item = savedReplies.find(function (saved) {
+        return saved.reply === currentResult.reply && saved.concern === currentResult.concern;
+    });
+    if (!item) return;
+    // 필터·검색 때문에 안 보이는 일이 없도록 전체 목록으로 되돌린 뒤 열기
+    currentFilter = "all";
+    savedSearch.value = "";
+    openDetail(item.id); // 상세를 열고 그 위치로 이동, 상세 제목으로 초점
+});
